@@ -111,7 +111,6 @@ https://raw.githubusercontent.com/Sakyoriii/rj-code-preview/main/dlsite-rj-code-
 ## 致谢
 
 - [SettingDust/rj-code-preview](https://github.com/SettingDust/rj-code-preview)：原脚本与项目结构；
-- [prekikoeru](https://github.com/Sakyoriii/prekikoeru)：多语言版本查找逻辑参考；
 - [Number178/kikoeru-express](https://github.com/Number178/kikoeru-express)：Kikoeru API 参考；
 - [sleazyfork 451795](https://sleazyfork.org/zh-CN/scripts/451795-dlsite-rj-code-preview)：原脚本发布页。
 
