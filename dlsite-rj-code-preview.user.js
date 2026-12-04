@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name           dlsite_rj_code_preview
 // @author         SettingDust
-// @description    Make RJ code great again! 悬停 RJ 码时检查本地 Kikoeru 是否已收录（含日文/简中/繁中版本）。
+// @description    Make RJ code great again! 悬停 RJ 码时检查本地 Kikoeru 是否已收录（含日文/简中/繁中版本）。本地修正：跳过 script/style/代码块与采集面板，避免改写页面内嵌 JSON。
 // @grant          GM_xmlhttpRequest
 // @grant          GM_setValue
 // @grant          GM_getValue
@@ -12,7 +12,7 @@
 // @name:zh-CN     DLSite_RJ_码预览
 // @namespace      SettingDust
 // @run-at         document-end
-// @version        3.2.1
+// @version        3.2.2
 // @connect        dlsite.com
 // @connect        *
 // ==/UserScript==
@@ -86,12 +86,22 @@ function fetch_rj_default(rj) {
 
 // src/hack-rj-code.ts
 var RJ_CODE_LINK_CLASS = "rj-code", RJ_CODE_ATTRIBUTE = "rjCode", RJ_REGEX = new RegExp("R[JE][0-9]{6,8}", "gi");
+// 这些容器里的文本不能改：<script> 里可能是页面自己的 JSON（改了会让页面 JS 崩），
+// 采集面板（#spc-*）由脚本自己管理 RJ 文案。
+// 用 closest 覆盖嵌套结构（如 <pre><code><span>、<svg><text>、contenteditable 子节点）。
+var RJ_SKIP_SELECTOR = "script, style, noscript, textarea, code, pre, svg, math, #spc-root, #spc-conf, #spc-toast, [contenteditable]";
+function rjSkipElement(el) {
+  if (!el || el.nodeType !== 1) return true;
+  if (el.isContentEditable) return true;
+  return !!(el.closest && el.closest(RJ_SKIP_SELECTOR));
+}
 function wrapRJCode(rj) {
   let a = document.createElement("a");
   return a.classList.add(RJ_CODE_LINK_CLASS), a.href = productPage(rj), a.innerHTML = rj, a.target = "_blank", a.rel = "noreferrer", a.dataset[RJ_CODE_ATTRIBUTE] = rj.toUpperCase(), a;
 }
 function injectRJCode(node) {
   var _a;
+  if (rjSkipElement(node.parentElement)) return;
   let text = node.nodeValue, matches = [], match;
   for (; match = RJ_REGEX.exec(text); )
     matches.push({
@@ -117,6 +127,7 @@ function injectRJCode(node) {
 function hack_rj_code_default(root) {
   let walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
+      if (rjSkipElement(node.parentElement)) return NodeFilter.FILTER_REJECT;
       if (node.parentElement.classList.contains(RJ_CODE_LINK_CLASS) || node.nodeValue.match(RJ_REGEX))
         return NodeFilter.FILTER_ACCEPT;
     }

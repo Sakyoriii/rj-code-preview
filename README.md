@@ -6,7 +6,7 @@
 - 用户脚本：[dlsite-rj-code-preview.user.js](dlsite-rj-code-preview.user.js)
 - 原作者：SettingDust
 - 基于上游版本：3.1.0
-- 当前版本：3.2.1
+- 当前版本：3.2.2
 - 许可证：ISC（沿用上游）
 
 ## 一键安装
@@ -94,7 +94,8 @@ https://raw.githubusercontent.com/Sakyoriii/rj-code-preview/main/dlsite-rj-code-
 
 - 新增「本地库」检查行、Kikoeru 设置面板、登录与检索、多语言匹配、错误分类和缓存；
 - 弹窗交互修复：延迟隐藏、可移入点击、边缘翻转、高度变化后重新定位；
-- 脚本头更新为 `3.2.1`，新增 `@grant GM_registerMenuCommand` 与 `@connect`；
+- 脚本头更新为 `3.2.2`，新增 `@grant GM_registerMenuCommand` 与 `@connect`；
+- `3.2.2`：跳过 `<script>/<style>/<noscript>/<textarea>/<code>/<pre>/<svg>/<math>`（含嵌套子元素）、`contenteditable` 与 `#spc-root/#spc-conf/#spc-toast`，避免把页面内嵌 JSON 或代码块里的 RJ 码改成链接；
 - **移除了 `@downloadURL` / `@updateURL`**，避免安装后被上游 3.1.0 自动覆盖；如需跟进上游更新，请手动合并；
 - 原有的 RJ 链接化、DLsite 信息、图片、缓存与样式保持不变；
 - 本仓库直接发布修改后的构建产物 `dlsite-rj-code-preview.user.js`，上游源码与 `dist/` 保持原样。
